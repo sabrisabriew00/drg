@@ -7,7 +7,6 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import settings
 
-# SQLite needs a special flag to be usable across threads (FastAPI/uvicorn).
 connect_args = (
     {"check_same_thread": False}
     if settings.database_url.startswith("sqlite")
@@ -23,7 +22,6 @@ class Base(DeclarativeBase):
 
 
 def get_db() -> Generator[Session, None, None]:
-    """FastAPI dependency that yields a database session and closes it."""
     db = SessionLocal()
     try:
         yield db
@@ -32,7 +30,5 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def init_db() -> None:
-    """Create all tables. Models are imported for metadata registration."""
-    from app import models  # noqa: F401  (ensures models are registered)
-
+    from app import models  # noqa: F401
     Base.metadata.create_all(bind=engine)
